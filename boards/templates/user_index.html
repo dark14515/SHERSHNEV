@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Пользовательская панель</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        h2 {
+            color: #555;
+            margin: 20px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #007bff;
+        }
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+        }
+        .card h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+        }
+        .empty {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+        .user-info {
+            text-align: right;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+        }
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="user-info">
+            <span>Привет, {{ user_name }} </span>
+            <a href="{% url 'logout' %}" class="logout-btn">Выйти</a>
+        </div>
+        <h1>Система управления задачами и проектами</h1>
+
+        <!-- Projects Section -->
+        <div class="section">
+            <h2>Проекты ({{ projects|length }})</h2>
+            <div class="grid">
+                {% for project in projects %}
+                <div class="card">
+                    <h3>{{ project.name }}</h3>
+                    <p><span class="label">Дата начала:</span> {{ project.start_date }}</p>
+                    <p><span class="label">Статус:</span> {{ project.status_ru }}</p>
+                    <p><span class="label">Описание:</span> {{ project.description }}</p>
+                </div>
+                {% empty %}
+                <div class="empty">Проекты не найдены</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="section">
+            <h2>Задачи ({{ tasks|length }})</h2>
+            <div class="grid">
+                {% for task in tasks %}
+                <div class="card">
+                    <h3>{{ task.name }}</h3>
+                    <p><span class="label">Дата начала:</span> {{ task.start_date }}</p>
+                    <p><span class="label">Статус:</span> {{ task.status_ru }}</p>
+                    <p><span class="label">Описание:</span> {{ task.description }}</p>
+                    <p><span class="label">Проект:</span> {{ task.id_project.name }}</p>
+                    <p><span class="label">Пользователь:</span> {{ task.id_user.name }}</p>
+                </div>
+                {% empty %}
+                <div class="empty">Задачи не найдены</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <title>Project Manager - Админ панель</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        h2 {
+            color: #555;
+            margin: 20px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #007bff;
+        }
+        .section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .btn-add {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 14px;
+        }
+        .btn-add:hover {
+            background: #218838;
+        }
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            text-decoration: none;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 12px;
+            margin-top: 10px;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        .btn-logout {
+            background: #6c757d;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 4px;
+            display: inline-block;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .btn-logout:hover {
+            background: #5a6268;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .card {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            transition: transform 0.2s;
+            position: relative;
+        }
+
+        .card h3 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+        .card p {
+            margin: 8px 0;
+            line-height: 1.4;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+        }
+        .badge {
+            background: #007bff;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .empty {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+        .card-actions {
+            margin-top: 10px;
+            text-align: right;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .user-info {
+            font-size: 16px;
+            color: #333;
+        }
+        .user-info strong {
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Верхняя панель с информацией о пользователе и кнопкой выхода -->
+        <div class="header">
+            <div class="user-info">
+                Здравствуйте, <strong>Администратор</strong>
+            </div>
+            <a href="{% url 'logout' %}" class="btn-logout">Выйти из профиля</a>
+        </div>
+
+        <h1>Система управления задачами и проектами</h1>
+
+        <!-- Users Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>Пользователи ({{ users|length }})</h2>
+                <a href="{% url 'add_user' %}" class="btn-add">Добавить пользователя</a>
+            </div>
+            <div class="grid">
+                {% for user in users %}
+                <div class="card">
+                    <h3>{{ user.name }}</h3>
+                    <p><span class="label">Почта:</span> {{ user.email }}</p>
+                    <p><span class="label">Роль:</span> {{ user.role }}</p>
+                    <p><span class="label">Логин:</span> {{ user.login }}</p>
+                    <p><span class="label">Пароль:</span> {{ user.password }}</p>
+                    <div class="card-actions">
+                        <form method="POST" action="{% url 'delete_user' user.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty">Пользователи не найдены</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Projects Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>Проекты ({{ projects|length }})</h2>
+                <a href="{% url 'add_project' %}" class="btn-add">Добавить проект</a>
+            </div>
+            <div class="grid">
+                {% for project in projects %}
+                <div class="card">
+                    <h3>{{ project.name }}</h3>
+                    <p><span class="label">Дата начала:</span> {{ project.start_date }}</p>
+                    <p><span class="label">Статус:</span> {{ project.status_ru }}</p>
+                    <p><span class="label">Описание:</span> {{ project.description }}</p>
+                    <div class="card-actions">
+                        <form method="POST" action="{% url 'delete_project' project.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty">Проекты не найдены</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="section">
+            <div class="section-header">
+                <h2>Задачи ({{ tasks|length }})</h2>
+                <a href="{% url 'add_task' %}" class="btn-add">Добавить задачу</a>
+            </div>
+            <div class="grid">
+                {% for task in tasks %}
+                <div class="card">
+                    <h3>{{ task.name }}</h3>
+                    <p><span class="label">Дата начала:</span> {{ task.start_date }}</p>
+                    <p><span class="label">Статус:</span> {{ task.status_ru }}</p>
+                    <p><span class="label">Проект:</span> {{ task.id_project.name }}</p>
+                    <p><span class="label">Пользователь:</span> {{ task.id_user.name }}</p>
+                    <p><span class="label">Описание:</span> {{ task.description }}</p>
+                    <div class="card-actions">
+                        <form method="POST" action="{% url 'delete_task' task.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-delete">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty">Задачи не найдены</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>
